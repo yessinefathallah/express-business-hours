@@ -1,16 +1,22 @@
 const express = require('express');
-const path = require('path');
+const path = require('node:path');
 const { workingHoursOnly } = require('./middleware/hours');
 
-const app = express();
-const page = (name) => path.join(__dirname, 'views', name);
+function createApp(clock = () => new Date()) {
+  const app = express();
+  app.use('/Public', express.static(path.join(__dirname, 'Public')));
 
-/*app.use(express.static(path.join(__dirname,'/Public','/style.css')));*/
-app.use(workingHoursOnly);
+  const hours = workingHoursOnly(clock);
+  const page = name => (req, res) => res.sendFile(path.join(__dirname, 'views', name));
+  app.get('/', hours, page('home.html'));
+  app.get('/services', hours, page('services.html'));
+  app.get('/contact', hours, page('contact.html'));
+  return app;
+}
 
+if (require.main === module) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  createApp().listen(3000, () => console.log('http://localhost:3000 — server time zone: ' + zone));
+}
 
-app.get('/', (req, res) => res.sendFile(page('home.html')));
-app.get('/services' ,(req, res) => res.sendFile(page('services.html')));
-app.get('/contact', (req, res) => res.sendFile(page('contact.html')));
-app.get("/Public/style.css" , (req,res)=>res.sendFile(__dirname+'/Public/style.css'))
-app.listen(3000, () => console.log('http://localhost:3000'));
+module.exports = createApp;

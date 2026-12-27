@@ -1,11 +1,12 @@
 {
-  "name": "express",
+  "name": "express-business-hours",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "An Express middleware demo that limits page access to weekday business hours.",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev":"nodemon server.js"
+    "test": "node --test",
+    "dev": "nodemon server.js",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
